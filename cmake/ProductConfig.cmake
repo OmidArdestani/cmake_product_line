@@ -1,32 +1,17 @@
-# cmake/ProductConfig.cmake
-# Sets the CONFIG list (which UniqueAssets to include) and defines the product macro.
-# Consumed by app/CMakeLists.txt.
-#
-# Usage:  cmake -DCURRENT_PRODUCT=Product_2 ..
-#
-# Supported values: Product_1 .. Product_5
-
-set(CURRENT_PRODUCT "Product_1" CACHE STRING "Active product variant (Product_1 .. Product_5)")
-set_property(CACHE CURRENT_PRODUCT PROPERTY STRINGS Product_1 Product_2 Product_3 Product_4 Product_5)
-
-if(CURRENT_PRODUCT STREQUAL "Product_1")
-    set(PRODUCT_ASSETS UAsset1 UAsset2)
-
-elseif(CURRENT_PRODUCT STREQUAL "Product_2")
-    set(PRODUCT_ASSETS UAsset2 UAsset3)
-
-elseif(CURRENT_PRODUCT STREQUAL "Product_3")
-    set(PRODUCT_ASSETS UAsset2 UAsset3 UAsset4)
-
-elseif(CURRENT_PRODUCT STREQUAL "Product_4")
-    set(PRODUCT_ASSETS UAsset2 UAsset4)
-
-elseif(CURRENT_PRODUCT STREQUAL "Product_5")
-    set(PRODUCT_ASSETS UAsset1 UAsset3 UAsset4)
-
-else()
-    message(FATAL_ERROR "Unknown CURRENT_PRODUCT value: ${CURRENT_PRODUCT}. "
-                        "Valid values: Product_1 Product_2 Product_3 Product_4 Product_5")
+# Validate before dependency lookup, so an invalid product always gives a useful error.
+set(PL_PRODUCTS Product_1 Product_2 Product_3 Product_4 Product_5)
+if(DEFINED CURRENT_PRODUCT)
+    if(DEFINED PRODUCT_NAME AND NOT PRODUCT_NAME STREQUAL CURRENT_PRODUCT)
+        message(FATAL_ERROR "PRODUCT_NAME and legacy CURRENT_PRODUCT disagree. Use only PRODUCT_NAME.")
+    endif()
+    set(PRODUCT_NAME "${CURRENT_PRODUCT}" CACHE STRING "Selected product" FORCE)
+    message(DEPRECATION "CURRENT_PRODUCT was renamed to PRODUCT_NAME; migrating this cache.")
+    unset(CURRENT_PRODUCT CACHE)
+    unset(CURRENT_PRODUCT)
 endif()
-
-message(STATUS "Building product: ${CURRENT_PRODUCT}  (assets: ${PRODUCT_ASSETS})")
+set(PRODUCT_NAME "Product_1" CACHE STRING "Exactly one product to compose")
+set_property(CACHE PRODUCT_NAME PROPERTY STRINGS ${PL_PRODUCTS})
+if(NOT PRODUCT_NAME IN_LIST PL_PRODUCTS)
+    message(FATAL_ERROR "Unknown PRODUCT_NAME '${PRODUCT_NAME}'. Valid values: ${PL_PRODUCTS}")
+endif()
+message(STATUS "Building product: ${PRODUCT_NAME}")
