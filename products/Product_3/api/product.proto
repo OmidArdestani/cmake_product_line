@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package plapi.product3;
+
+import "module.proto";
+
+message ProductInfoRequest {}
+
+message ProductInfoReply {
+  string id = 1;
+  string name = 2;
+  repeated string module_ids = 3;
+}
+
+message RunModuleRequest {
+  string module_id = 1;
+}
+
+message SetModuleEnabledRequest {
+  string module_id = 1;
+  bool enabled = 2;
+}
+
+message SetModuleEnabledReply {
+  .plapi.ModuleResult result = 1;
+}
+
+message RunModuleReply {
+  .plapi.ModuleResult result = 1;
+}
+
+service ProductApi {
+  rpc GetProductInfo(ProductInfoRequest) returns (ProductInfoReply);
+  rpc SetModuleEnabled(SetModuleEnabledRequest) returns (SetModuleEnabledReply);
+  rpc RunModule(RunModuleRequest) returns (RunModuleReply);
+}

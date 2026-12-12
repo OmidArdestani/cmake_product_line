@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.21)
+project(Product_1 VERSION 1.0 LANGUAGES CXX)
+
+# Composition supplies these targets; no sibling paths or root project paths.
+if(NOT TARGET PLCore::Core OR NOT TARGET PLCore::Protocol)
+    message(FATAL_ERROR "Compose PLCore before Product_1")
+endif()
+if(NOT TARGET gRPC::grpc++)
+    find_package(gRPC CONFIG REQUIRED)
+endif()
+add_subdirectory(api)
+add_library(Product_1 STATIC src/Product.cpp)
+target_include_directories(Product_1 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(Product_1 PUBLIC PLCore::Core PRIVATE Product_1_api)
+target_compile_features(Product_1 PUBLIC cxx_std_17)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

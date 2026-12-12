@@ -1,6 +1,1 @@
-add_subdirectory(pl_proto)
 add_subdirectory(pl_core)
-add_subdirectory(unique_asset1)
-add_subdirectory(unique_asset2)
-add_subdirectory(unique_asset3)
-add_subdirectory(unique_asset4)
